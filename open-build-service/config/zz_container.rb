@@ -68,3 +68,12 @@ module ObsArchitectureToggleFix
   end
 end
 Rails.application.config.to_prepare { Webui::ArchitecturesController.prepend(ObsArchitectureToggleFix) }
+
+# ActionCable: `rails/all` loads it, and Rails 5.2 mounts its WebSocket server
+# at /cable unless mount_path is nil -- but OBS 2.10 has no channels
+# (app/channels doesn't exist) and nothing subscribes. The endpoint only
+# exposes websocket-driver/-extensions (pinned at 0.8.2/0.1.5 by upstream's
+# Gemfile.lock) to unauthenticated clients, see .trivyignore. Unmount it; the
+# mount happens in an after_initialize hook, so setting it here still counts.
+# (Frontend CI drift guard fails if upstream adds app/channels.)
+Rails.application.config.action_cable.mount_path = nil

@@ -193,6 +193,11 @@ jobs:
           # when the checkbox request carries no `available` (upstream page bug).
           check app/controllers/webui/architectures_controller.rb "architecture\\.update\\(available: params\\[:available\\] == 'true'\\)"
           check app/models/worker_status.rb "add_squeue\\(\"squeue_#\\{key\\}_#\\{arch\\}\", queue\\[key\\]\\)"
+          # zz_container.rb unmounts ActionCable (/cable): OBS 2.10 has no channels.
+          if [ -d "$A/app/channels" ]; then
+            echo "::error::upstream drift: src/api/app/channels exists now -- review the ActionCable unmount in open-build-service/config/zz_container.rb and .trivyignore"
+            fail=1
+          fi
           exit $fail
 
       - name: Build image
