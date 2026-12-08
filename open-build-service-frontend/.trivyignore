@@ -110,7 +110,9 @@ CVE-2026-27820
 
 # websocket-driver 0.8.2, websocket-extensions 0.1.5 (via actioncable 5.2.8.1)
 # Message corruption / DoS from crafted client messages and unbounded buffer
-# growth on close; DEFLATE extension issue. Fixed in websocket-driver >= 0.9.1
+# growth on close; DEFLATE extension issue; draft-75/76 frame parsing with
+# allow_drafts and data still accepted after close() (CVE-2026-144293/144294,
+# added 2026-12-08). Fixed in websocket-driver >= 0.9.2
 # and websocket-extensions >= 0.2.0, but both are pinned by the upstream
 # Gemfile.lock. Not reachable: OBS 2.10 has no ActionCable channels, and
 # zz_container.rb unmounts /cable, so no WebSocket is ever accepted.
@@ -118,6 +120,8 @@ CVE-2026-140016
 GHSA-pf93-24xc-xgxc
 CVE-2026-140011
 CVE-2026-140015
+CVE-2026-144293
+CVE-2026-144294
 
 # amq-protocol 2.3.0 (via bunny 2.14.2)
 # TLS certificate verification off by default for amqps:// URIs. Fixed in
