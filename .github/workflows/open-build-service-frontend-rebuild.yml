@@ -63,9 +63,9 @@ jobs:
           # The pinned release (see UPSTREAM_SERVICE_FILE above). If this read
           # ever fails or changes format the build can't pick its source tag
           # -- fail loudly.
-          VERSION=$(curl -sf "$UPSTREAM_SERVICE_FILE" \
+          VERSION=$(curl -fsS --retry 4 --retry-delay 10 --retry-all-errors --max-time 30 "$UPSTREAM_SERVICE_FILE" \
             | grep -oE '<param name="version">[^<]+</param>' \
-            | sed -E 's/<[^>]+>//g')
+            | sed -E 's/<[^>]+>//g' || true)
           if [ -z "$VERSION" ] || ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]]; then
             echo "::error::could not read a valid pinned version from $UPSTREAM_SERVICE_FILE (got '${VERSION:-<empty>}')" >&2
             exit 1
@@ -80,9 +80,9 @@ jobs:
           BASE=$(awk '$1 == "FROM" {print $2}' "$DOCKERFILE" | tail -1)
           BASE_REPO=${BASE%:*}; BASE_TAG=${BASE##*:}
           MANIFEST="https://${BASE_REPO%%/*}/v2/${BASE_REPO#*/}/manifests/$BASE_TAG"
-          DIGEST=$(curl -sfD - "$MANIFEST" -o /dev/null \
+          DIGEST=$(curl -fsS --retry 4 --retry-delay 10 --retry-all-errors --max-time 30 -D - "$MANIFEST" -o /dev/null \
             -H 'Accept: application/vnd.docker.distribution.manifest.v2+json' \
-            | grep -i '^docker-content-digest:' | awk '{print $2}' | tr -d '\r')
+            | grep -i '^docker-content-digest:' | awk '{print $2}' | tr -d '\r' || true)
           if [ -z "$DIGEST" ]; then
             echo "::error::could not read Docker-Content-Digest from $MANIFEST" >&2
             exit 1
