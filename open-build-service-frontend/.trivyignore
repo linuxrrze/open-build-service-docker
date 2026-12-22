@@ -91,7 +91,13 @@ CVE-2021-31799
 CVE-2024-49761
 
 # rubyzip 2.0.0
+# GHSA-fmhr-2h97-2qjq (added 2026-12-22): Zip::File#read / Entry#get_input_stream
+# ignore validate_entry_sizes. Fixed in >= 3.9.0, pinned by the upstream
+# Gemfile.lock. Not reachable: rubyzip's only dependent is selenium-webdriver,
+# which sits in the Gemfile's :development, :test group, so Bundler doesn't load
+# it in production.
 CVE-2026-85396
+GHSA-fmhr-2h97-2qjq
 
 # sanitize 6.0.0
 CVE-2023-36823
