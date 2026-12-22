@@ -2,7 +2,7 @@
 # (used via --ignorefile in .github/workflows/open-build-service-frontend-rebuild.yml).
 #
 # WHY ALL OF THESE ARE ACCEPTED
-# This image bakes the pinned open-build-service 2.10.34 release, which is built
+# This image bakes the pinned open-build-service 2.10.35 release, which is built
 # against the Rails 5.2.8.1 / Ruby 2.7 gem stack. openSUSE ships exactly these
 # gem versions in its own OBS:Server:2.10 frontend container (the base image this
 # one extends), so the versions are not something we can move independently --
