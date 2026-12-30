@@ -181,7 +181,7 @@ jobs:
           # the build with a clear message if a new OBS release changes them.
           A=/tmp/open-build-service-src/src/api
           fail=0
-          check() { grep -qE "$2" "$A/$1" || { echo "::error::upstream drift: '$2' no longer in src/api/$1 -- review open-build-service/config/obs_sync_configuration.rb"; fail=1; }; }
+          check() { grep -qE "$2" "$A/$1" || { echo "::error::upstream drift: '$2' no longer in src/api/$1 -- review open-build-service/config/obs_sync_configuration.rb and zz_container.rb"; fail=1; }; }
           check app/models/configuration.rb 'def write_to_backend'
           check app/models/configuration.rb 'after_save :delayed_write_to_backend'
           check app/views/models/_configuration.xml.builder 'Architecture\.where\(available: 1\)'
@@ -193,6 +193,10 @@ jobs:
           # when the checkbox request carries no `available` (upstream page bug).
           check app/controllers/webui/architectures_controller.rb "architecture\\.update\\(available: params\\[:available\\] == 'true'\\)"
           check app/models/worker_status.rb "add_squeue\\(\"squeue_#\\{key\\}_#\\{arch\\}\", queue\\[key\\]\\)"
+          # zz_container.rb wraps Sanitize#fragment to cap the HTML that reaches
+          # nokogiri's HTML5 parser (GHSA-gqcm-cgjr-rj43, see .trivyignore).
+          check lib/obsapi/markdown_renderer.rb 'Sanitize\.fragment\(fulldoc,'
+          check Gemfile.lock '^    sanitize \(6\.0\.0\)$'
           # zz_container.rb unmounts ActionCable (/cable): OBS 2.10 has no channels.
           if [ -d "$A/app/channels" ]; then
             echo "::error::upstream drift: src/api/app/channels exists now -- review the ActionCable unmount in open-build-service/config/zz_container.rb and .trivyignore"

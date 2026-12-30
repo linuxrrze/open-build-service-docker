@@ -72,6 +72,18 @@ GHSA-6wmv-xq9m-fmp7
 GHSA-353f-x4gh-cqq8
 CVE-2026-79770
 GHSA-mrxw-mxhj-p664
+# Unbounded entity expansion in XML::Document.parse / the SAX parsers and
+# XML::Reader (added 2026-12-30). Fixed in >= 1.19.8, pinned by the upstream
+# Gemfile.lock. Not affected: JRuby only per the advisories, this image runs
+# CRuby (libxml2 enforces the limit there).
+GHSA-6hw9-9f4r-6qjx
+GHSA-m2m9-x8hc-cr69
+# Quadratic memory use in Nokogiri::HTML5 on unclosed formatting elements
+# (added 2026-12-30). Fixed in >= 1.19.8, pinned as above. This one IS reachable
+# (comments -> markdown_renderer.rb -> Sanitize.fragment), so it is mitigated:
+# zz_container.rb escapes "<" in input over 2000 bytes before it is parsed.
+# Don't drop that workaround while this entry is here.
+GHSA-gqcm-cgjr-rj43
 
 # puma 4.3.5
 CVE-2022-24790

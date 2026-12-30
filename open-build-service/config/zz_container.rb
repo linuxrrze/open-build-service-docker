@@ -77,3 +77,22 @@ Rails.application.config.to_prepare { Webui::ArchitecturesController.prepend(Obs
 # mount happens in an after_initialize hook, so setting it here still counts.
 # (Frontend CI drift guard fails if upstream adds app/channels.)
 Rails.application.config.action_cable.mount_path = nil
+
+# Nokogiri's HTML5 parser clones unclosed formatting elements (<b>, <font>, ...)
+# into later blocks, so memory grows with the square of the input size
+# (GHSA-gqcm-cgjr-rj43, 8 KB -> 400 MB). Fixed in nokogiri 1.19.8, but upstream's
+# Gemfile.lock pins 1.15.7. OBS feeds comments (up to 65535 characters),
+# announcements and status messages to it through Sanitize.fragment in
+# lib/obsapi/markdown_renderer.rb. Above 2000 bytes (~28 MB per the advisory),
+# escape every "<" first: no tag reaches the parser, so nothing can be cloned.
+# Markdown still works there; raw HTML tags just show up as text.
+# (Frontend CI drift guard checks the renderer and the gem version.)
+module ObsSanitizeHtmlLimit
+  MAX_HTML_BYTES = 2000
+
+  def fragment(html)
+    html = html.gsub('<', '&lt;') if html && html.bytesize > MAX_HTML_BYTES
+    super(html)
+  end
+end
+Sanitize.prepend(ObsSanitizeHtmlLimit)
