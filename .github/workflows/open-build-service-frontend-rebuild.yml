@@ -199,7 +199,7 @@ jobs:
           check Gemfile.lock '^    sanitize \(6\.0\.0\)$'
           # zz_container.rb unmounts ActionCable (/cable): OBS 2.10 has no channels.
           if [ -d "$A/app/channels" ]; then
-            echo "::error::upstream drift: src/api/app/channels exists now -- review the ActionCable unmount in open-build-service/config/zz_container.rb and .trivyignore"
+            echo "::error::upstream drift: src/api/app/channels exists now -- review the ActionCable unmount in open-build-service/config/zz_container.rb"
             fail=1
           fi
           exit $fail
