@@ -89,6 +89,12 @@ GHSA-gqcm-cgjr-rj43
 CVE-2022-24790
 CVE-2021-29509
 CVE-2022-23634
+# pumactl doesn't verify the TLS certificate of ssl:// control servers (added
+# 2026-12-31, same advisory as GHSA-86xc-wrr9-xmmq). Fixed in >= 7.2.2, but
+# upstream's Gemfile requires puma ~> 4.0. Not reachable: neither OBS nor this
+# image runs pumactl or enables Puma's control server (off by default).
+CVE-2026-162796
+GHSA-86xc-wrr9-xmmq
 
 # rack 2.2.23
 # Multipart parser keeps parsed data in its scan buffer (DoS). Fixed in
